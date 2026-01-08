@@ -193,7 +193,7 @@
                     </div>
                 </div>
                 <div class="text-sm text-gray-600 hidden sm:block">
-                    <span id="currentDate">Terça-feira, 6 de janeiro de 2026</span>
+                    <span id="currentDate">Carregando data...</span>
                 </div>
             </nav>
         </header>
@@ -234,8 +234,8 @@
                                 </div>
                             </div>
                             <div class="text-right">
-                                <p class="text-gray-600 text-sm" id="currentDayDate">Terça-feira</p>
-                                <p class="font-bold text-lg" id="currentTime">12:53</p>
+                                <p class="text-gray-600 text-sm" id="currentDayDate">Carregando...</p>
+                                <p class="font-bold text-lg" id="currentTime">--:--</p>
                             </div>
                         </div>
                     </div>
@@ -457,8 +457,69 @@
 
     <!-- Scripts -->
     <script>
+        // ========== FUNÇÕES DE DATA E HORA ==========
+        
+        // Formatador de data em português
+        function formatarData(data) {
+            const diasSemana = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+            const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+            
+            const diaSemana = diasSemana[data.getDay()];
+            const dia = data.getDate();
+            const mes = meses[data.getMonth()];
+            const ano = data.getFullYear();
+            
+            return `${diaSemana}, ${dia} de ${mes} de ${ano}`;
+        }
+        
+        // Formatador de hora
+        function formatarHora(data) {
+            let horas = data.getHours();
+            let minutos = data.getMinutes();
+            
+            // Adicionar zero à esquerda se necessário
+            horas = horas < 10 ? '0' + horas : horas;
+            minutos = minutos < 10 ? '0' + minutos : minutos;
+            
+            return `${horas}:${minutos}`;
+        }
+        
+        // Formatador de data curta
+        function formatarDataCurta(data) {
+            const diasSemana = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+            return `${diasSemana[data.getDay()]}`;
+        }
+        
+        // Atualizar data e hora na página
+        function atualizarDataHora() {
+            const agora = new Date();
+            
+            // Elementos HTML
+            const dataCompletaElement = document.getElementById('currentDate');
+            const dataCurtaElement = document.getElementById('currentDayDate');
+            const horaElement = document.getElementById('currentTime');
+            
+            if (dataCompletaElement) {
+                dataCompletaElement.textContent = formatarData(agora);
+            }
+            
+            if (dataCurtaElement) {
+                dataCurtaElement.textContent = formatarDataCurta(agora);
+            }
+            
+            if (horaElement) {
+                horaElement.textContent = formatarHora(agora);
+            }
+        }
+        
         // Inicializar quando a página carregar
         document.addEventListener('DOMContentLoaded', function() {
+            // Atualizar data e hora imediatamente
+            atualizarDataHora();
+            
+            // Atualizar a cada minuto (60000 milissegundos)
+            setInterval(atualizarDataHora, 60000);
+            
             // Esconder tela de loading e mostrar conteúdo após 1 segundo
             setTimeout(function() {
                 document.getElementById('loadingScreen').style.opacity = '0';
@@ -610,6 +671,30 @@
                 clearTimeout(autoModalTimer);
             }
         }, { once: true });
+        
+        // Atualizar data/hora a cada segundo (para visualização mais suave)
+        setInterval(atualizarDataHora, 1000);
+        
+        // Adicionar atualização de segundos opcional
+        function atualizarComSegundos() {
+            const agora = new Date();
+            const horaComSegundosElement = document.getElementById('currentTime');
+            if (horaComSegundosElement) {
+                let horas = agora.getHours();
+                let minutos = agora.getMinutes();
+                let segundos = agora.getSeconds();
+                
+                horas = horas < 10 ? '0' + horas : horas;
+                minutos = minutos < 10 ? '0' + minutos : minutos;
+                segundos = segundos < 10 ? '0' + segundos : segundos;
+                
+                // Se quiser mostrar com segundos, descomente a linha abaixo
+                // horaComSegundosElement.textContent = `${horas}:${minutos}:${segundos}`;
+            }
+        }
+        
+        // Iniciar atualização com segundos (opcional)
+        setInterval(atualizarComSegundos, 1000);
     </script>
 </body>
 </html>
